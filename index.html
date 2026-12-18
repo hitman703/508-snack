@@ -1,0 +1,144 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>508零食仓 · 临期大牌零食整箱批发</title>
+<meta name="description" content="洛杉矶 508零食仓：康师傅、三养火鸡面、娃哈哈、家乐、旺旺等临期零食整箱批发，$20/箱起，自提 / 附近送货 / 全美快递。">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="logo" href="#top"><span class="logo-mark">508</span><span>零食仓</span></a>
+    <nav class="nav">
+      <a href="#products">今日清单</a>
+      <a href="#how">怎么买</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">洛杉矶 · 华人零食批发</p>
+        <h1>大牌零食，<br><em>整箱批发价</em></h1>
+        <p class="lede">康师傅、三养火鸡面、娃哈哈、家乐、旺旺……都是平时超市里卖的大牌。临期特价，<strong>$20/箱起</strong>，整箱不拆。</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#products">看今日清单</a>
+          <a class="btn btn-ghost" href="#how">怎么买</a>
+        </div>
+        <p class="hero-note">洛杉矶自提 · 附近可送 · 全美可寄（运费客户付）</p>
+      </div>
+      <div class="hero-panel" aria-hidden="true">
+        <div class="hero-tile t1"><span class="t-k">$20</span><span class="t-v">一箱起</span></div>
+        <div class="hero-tile t2"><span class="t-k">30+</span><span class="t-v">件/箱 很常见</span></div>
+        <div class="hero-tile t3"><span class="t-k">$0.4</span><span class="t-v">低至每件</span></div>
+        <div class="hero-tile t4"><span class="t-k">176</span><span class="t-v">在售 SKU</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="products" class="products">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>在售清单</h2>
+          <p class="sub" id="result-count"></p>
+        </div>
+        <div class="toolbar">
+          <label class="search"><span class="sr">搜索</span><input id="search" type="search" placeholder="搜品牌 / 商品 / 编号" autocomplete="off"></label>
+          <select id="sort" aria-label="排序">
+            <option value="推荐">推荐排序</option>
+            <option value="效期最近">效期最近</option>
+            <option value="效期最晚">效期最晚</option>
+            <option value="单件最低">每件最低</option>
+            <option value="库存最多">库存最多</option>
+          </select>
+        </div>
+      </div>
+      <div class="chips" id="cat-chips"></div>
+      <div class="chips chips-sub" id="tier-chips"></div>
+      <div class="grid" id="grid"></div>
+      <div class="more-row"><button id="more" class="btn btn-ghost" type="button">加载更多</button></div>
+    </div>
+  </section>
+
+  <section id="how" class="how">
+    <div class="wrap">
+      <h2>怎么买</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><div><h3>挑货</h3><p>看清单挑整箱，点「询价」复制商品信息发客服微信，或直接报商品编号。</p></div></li>
+        <li><span class="n">2</span><div><h3>确认</h3><p>客服确认库存、效期和取货方式。库存随时在变，以客服确认为准。</p></div></li>
+        <li><span class="n">3</span><div><h3>提货 / 收货</h3><p>洛杉矶东区自提；附近可送；稍远可寄快递，运费客户承担（参考：15 磅约 $12）。</p></div></li>
+        <li><span class="n">4</span><div><h3>付款</h3><p>现金，或线上支付（Zelle / Venmo 等）。</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap">
+      <h2>常见问题</h2>
+      <details><summary>这些是过期的吗？</summary><p>不是。清单里只上架还在保质期内的商品，每件都标了效期。临期食品请在效期内尽快食用。</p></details>
+      <details><summary>为什么要便宜？</summary><p>食品公司清临期库存，我们整批现金拿货，所以价格低。整箱原箱，未拆封。</p></details>
+      <details><summary>可以只买一包吗？</summary><p>只卖整箱，不拆零。一箱通常 12–60 包/瓶/盒，按箱算很划算。</p></details>
+      <details><summary>能看实物吗？</summary><p>可以约时间自提时看货。</p></details>
+      <details><summary>有运费吗？</summary><p>洛杉矶自提免费；附近可顺路送；外州/远的快递，运费客户付。</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo"><span class="logo-mark">508</span><span>零食仓</span></div>
+        <p class="foot-text">洛杉矶华人零食整箱批发。</p>
+      </div>
+      <div>
+        <h3>联系</h3>
+        <p class="foot-text">微信：508零食 · 客服号开售时公布</p>
+        <p class="foot-text">取货：洛杉矶 · 详情私聊</p>
+      </div>
+      <div>
+        <h3>说明</h3>
+        <p class="foot-text">临期食品，售出后不退不换；如遇漏发 / 破损，收到 24 小时内联系客服。</p>
+        <p class="foot-text">价格、库存、效期以客服确认为准。</p>
+      </div>
+    </div>
+    <p class="copy">© 2026 508零食仓</p>
+  </div>
+</footer>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-back" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div class="modal-img"><img id="m-img" alt=""><span id="m-noimg">暂无图片</span></div>
+    <div class="modal-body">
+      <p class="m-brand" id="m-brand"></p>
+      <h3 id="m-title"></h3>
+      <p class="m-sub" id="m-sub"></p>
+      <div class="m-rows">
+        <div><span>整箱价</span><b id="m-price"></b></div>
+        <div><span>每箱</span><b id="m-units"></b></div>
+        <div><span>折合每件</span><b id="m-unit"></b></div>
+        <div><span>效期</span><b id="m-exp"></b></div>
+        <div><span>库存</span><b id="m-qty"></b></div>
+        <div><span>编号</span><b id="m-code"></b></div>
+      </div>
+      <p class="m-note">效期和库存随时变动，下单前请找客服确认。</p>
+      <button class="btn btn-primary wide" id="m-copy" type="button">复制询价文案</button>
+      <p class="m-hint" id="m-hint"></p>
+    </div>
+  </div>
+</div>
+
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
+</body>
+</html>
+
+
