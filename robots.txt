@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hitman703.github.io/508-snack/sitemap.xml
