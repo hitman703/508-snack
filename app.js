@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   var DATA = window.__PRODUCTS__ || [];
   var $ = function (s) { return document.querySelector(s); };
   var state = { q: "", cat: "全部", tier: "全部", sort: "推荐", limit: 24 };
@@ -100,7 +100,7 @@
     } else {
       grid.innerHTML = list.slice(0, state.limit).map(cardHTML).join("");
     }
-    $("#result-count").textContent = "共 " + list.length + " 款 · 整箱批发 · 价格/库存以客服确认为准";
+    $("#result-count").textContent = "共 " + list.length + " 款 · 整箱批发 · 更新 2026-12-18 · 价格/库存以客服确认为准";
     var more = $("#more");
     more.parentNode.classList.toggle("hide", list.length <= state.limit);
     grid.querySelectorAll(".card").forEach(function (el) {
