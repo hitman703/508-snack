@@ -80,10 +80,10 @@
         '<div class="card-body">' +
           '<p class="card-brand">' + esc(p.brand) + " · " + esc(p.cat) + "</p>" +
           '<h3 class="card-title">' + esc(p.name) + "</h3>" +
-          '<p class="card-spec">' + esc(p.spec || "") + " · " + qtyFmt(p.units) + " 件/箱</p>" +
+          '<p class="card-spec">' + esc(p.spec || "") + " · " + qtyFmt(p.units) + " " + esc(p.unit_label || "件") + "/箱</p>" +
           '<div class="card-foot">' +
             '<div class="price"><span class="cur">$</span><span class="num">' + p.price + '</span><span class="per">/箱</span>' +
-              '<span class="unitp">每件约 ' + (p.unit_price != null ? money(p.unit_price) : "—") + "</span></div>" +
+              '<span class="unitp">每' + esc(p.unit_label || "件") + ' ' + (p.unit_price != null ? money(p.unit_price) : "—") + ' · 每磅 ' + (p.per_lb != null ? money(p.per_lb) : "—") + "</span></div>" +
             '<button type="button" class="ask" data-ask>询价</button>' +
           "</div>" +
           '<p class="card-meta"><span>效期 <b>' + esc(p.exp) + '</b></span><span>库存 <b>' + qtyFmt(p.qty) + " 箱</b></span></p>" +
@@ -124,8 +124,11 @@
     $("#m-title").textContent = p.name;
     $("#m-sub").textContent = (p.name_en && p.name_en !== p.name ? p.name_en + " · " : "") + (p.spec || "");
     $("#m-price").textContent = "$" + p.price + " / 箱";
-    $("#m-units").textContent = qtyFmt(p.units) + " 件";
-    $("#m-unit").textContent = p.unit_price != null ? "约 " + money(p.unit_price) + " / 件" : "—";
+    $("#m-units").textContent = qtyFmt(p.units) + " " + (p.unit_label || "件");
+    var ul = document.getElementById("m-unit-label"); if (ul) ul.textContent = "折合每" + (p.unit_label || "件");
+    $("#m-unit").textContent = p.unit_price != null ? "约 " + money(p.unit_price) + " / " + (p.unit_label || "件") : "—";
+    var pl = document.getElementById("m-perlb"); if (pl) pl.textContent = p.per_lb != null ? money(p.per_lb) + " / 磅" : "—";
+    var wl = document.getElementById("m-weight"); if (wl) wl.textContent = p.net_lb != null ? qtyFmt(p.net_lb) + " 磅 (" + qtyFmt(p.net_kg) + " kg)" : "—";
     $("#m-exp").textContent = p.exp;
     $("#m-qty").textContent = qtyFmt(p.qty) + " 箱";
     $("#m-code").textContent = p.code;
