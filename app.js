@@ -11,6 +11,11 @@
     return null;
   }
   function isExpired(p) { return p.exp < TODAY; }
+  function daysLeft(p) {
+    var e = new Date(p.exp + "T00:00:00"), t = new Date(TODAY + "T00:00:00");
+    return Math.round((e - t) / 86400000);
+  }
+  function quoteOnly(p) { return daysLeft(p) > 60; }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -209,7 +214,7 @@
             '<button type="button" class="add" data-add>+1 ' + esc(unitLabel(p)) + '</button>' +
             ((p.retail && p.retail_count) ? '<button type="button" class="add add-box" data-addbox>+1 箱</button>' : '') +
             '</span>'
-                   : (p.nostock ? '<button type="button" class="ask" data-ask>询价</button>'
+                   : ((p.nostock || quoteOnly(p)) ? '<button type="button" class="ask" data-ask>询价</button>'
                                 : '<button type="button" class="add add-pre" data-add>预定 1 箱</button>'));
     var priceHTML;
     var specHTML;
@@ -226,6 +231,9 @@
       priceHTML = '<div class="price"><span class="cur">$</span><span class="num">' + p.price + '</span><span class="per">/箱</span>' +
         '<span class="unitp">每' + esc(p.unit_label || "件") + ' ' + (p.unit_price != null ? money(p.unit_price) : "—") + ' · 每磅 ' + (p.per_lb != null ? money(p.per_lb) : "—") + '</span></div>';
       specHTML = '<p class="card-spec">' + esc(p.spec || "") + " · " + qtyFmt(p.units) + " " + esc(p.unit_label || "件") + "/箱</p>";
+    }
+    if (quoteOnly(p)) {
+      priceHTML = '<div class="price"><span class="unitp">效期 60 天以上 · 价格请咨询客服</span></div>';
     }
     return (
       '<article class="card' + (p.instock ? "" : " oos") + (exp ? " expired" : "") + '" data-code="' + esc(p.code) + '">' +
@@ -284,13 +292,13 @@
     $("#m-brand").textContent = p.brand + " · " + p.cat + " · 第 " + p.rank + " 位";
     $("#m-title").textContent = p.name;
     $("#m-sub").textContent = (p.name_en && p.name_en !== p.name ? p.name_en + " · " : "") + (p.spec || "");
-    $("#m-price").textContent = "$" + p.price + " / 箱";
+    $("#m-price").textContent = quoteOnly(p) ? "价格请咨询客服" : ("$" + p.price + " / 箱");
     var mr = document.getElementById("m-retail");
     if (mr) mr.textContent = (p.instock && p.retail) ? money(p.retail) + " / " + unitLabel(p) + "（" + p.retail_spec + "）× " + p.retail_count + " = " + money(p.retail_box) : "—";
     $("#m-units").textContent = qtyFmt(p.units) + " " + (p.unit_label || "件");
     var ul = document.getElementById("m-unit-label"); if (ul) ul.textContent = "折合每" + (p.unit_label || "件");
-    $("#m-unit").textContent = p.unit_price != null ? "约 " + money(p.unit_price) + " / " + (p.unit_label || "件") : "—";
-    var pl = document.getElementById("m-perlb"); if (pl) pl.textContent = p.per_lb != null ? money(p.per_lb) + " / 磅" : "—";
+    $("#m-unit").textContent = (!quoteOnly(p) && p.unit_price != null) ? "约 " + money(p.unit_price) + " / " + (p.unit_label || "件") : "—";
+    var pl = document.getElementById("m-perlb"); if (pl) pl.textContent = (!quoteOnly(p) && p.per_lb != null) ? money(p.per_lb) + " / 磅" : "—";
     var wl = document.getElementById("m-weight"); if (wl) wl.textContent = p.net_lb != null ? qtyFmt(p.net_lb) + " 磅 (" + qtyFmt(p.net_kg) + " kg)" : "—";
     $("#m-exp").textContent = p.exp + (isExpired(p) ? "（已过期）" : "");
     $("#m-qty").textContent = isExpired(p) ? "已过期" : (p.instock ? ("现货 " + qtyFmt(p.stock || 0) + " 箱") : (p.nostock ? "无货" : "可订购（问客服）"));
@@ -299,6 +307,7 @@
     var addBtn = $("#m-add");
     if (addBtn) {
       if (p.instock && !isExpired(p)) { addBtn.disabled = false; addBtn.textContent = "加入购物车（1 " + unitLabel(p) + "）"; }
+      else if (!isExpired(p) && quoteOnly(p)) { addBtn.disabled = true; addBtn.textContent = "价格请咨询客服（点下方复制询价）"; }
       else if (!p.nostock && !isExpired(p)) { addBtn.disabled = false; addBtn.textContent = "预定 1 箱（$" + p.price + "）"; }
       else { addBtn.disabled = true; addBtn.textContent = isExpired(p) ? "已过期" : "无货"; }
     }
@@ -335,7 +344,7 @@
 
   $("#m-copy").addEventListener("click", function () {
     if (!current) return;
-    var text = "【询价】" + current.name + "\n规格：" + (current.spec || "") + "（" + qtyFmt(current.units) + "件/箱）\n整箱价：$" + current.price + "/箱\n效期至：" + current.exp + "\n想了解库存和取货方式，谢谢";
+    var text = "【询价】" + current.name + "\n规格：" + (current.spec || "") + "（" + qtyFmt(current.units) + "件/箱）\n" + (quoteOnly(current) ? "" : ("整箱价：$" + current.price + "/箱\n")) + "效期至：" + current.exp + "\n想了解库存和取货方式，谢谢";
     copyText(text).then(function () { $("#m-hint").textContent = "已复制，发给客服微信即可"; });
   });
   var mAdd = document.getElementById("m-add");
