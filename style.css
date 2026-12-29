@@ -220,3 +220,5 @@ button{font-family:inherit}
 .card.expired .price .num{color:#8f8375}
 .gone{font-size:12.5px;font-weight:700;color:#8a7a68;white-space:nowrap}
 .rspec{color:var(--muted);font-weight:600}
+
+.stock-badge.ord{background:#3d6fb4;color:#fff}
