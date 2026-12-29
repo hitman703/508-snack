@@ -205,3 +205,10 @@ button{font-family:inherit}
 }
 
 
+
+/* retail price first, box price after */
+.price .retail{display:flex;align-items:baseline;gap:1px;line-height:1}
+.price .rlab{font-size:11px;font-weight:800;color:var(--brand);letter-spacing:.04em;margin-right:4px}
+.price .boxp{font-size:12.5px;color:#5a4c3f;margin-top:2px}
+.price .boxp b{font-size:16px;color:var(--brand);font-weight:900}
+.price .boxp s{color:#a3937f;font-size:11px;margin-left:2px}
