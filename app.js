@@ -148,8 +148,8 @@
     });
     var s = state.sort;
     list.sort(function (a, b) {
-      var ra = isExpired(a) ? 2 : (a.instock ? 0 : 1);
-      var rb = isExpired(b) ? 2 : (b.instock ? 0 : 1);
+      var rankOf = function (q) { if (isExpired(q)) return 3; if (q.instock) return 0; if (q.nostock) return 2; return 1; };
+      var ra = rankOf(a), rb = rankOf(b);
       if (ra !== rb) return ra - rb;
       if (s === "效期最近") return a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : b.qty - a.qty;
       if (s === "效期最晚") return a.exp > b.exp ? -1 : a.exp < b.exp ? 1 : b.qty - a.qty;
@@ -167,7 +167,8 @@
       : '<span>暂无图片</span>';
     var stockBadge = exp
       ? '<span class="stock-badge exp">已过期</span>'
-      : (p.instock ? '<span class="stock-badge in">有货</span>' : '<span class="stock-badge out">没货</span>');
+      : (p.instock ? '<span class="stock-badge in">有货</span>'
+        : (p.nostock ? '<span class="stock-badge out">无货</span>' : '<span class="stock-badge ord">可订购</span>'));
     var action = exp
       ? '<span class="gone">已过期</span>'
       : (p.instock ? '<button type="button" class="add" data-add>加入购物车</button>'
@@ -201,7 +202,7 @@
             action +
           "</div>" +
           '<p class="card-meta"><span>效期 <b>' + esc(p.exp) + '</b></span><span>' +
-            (exp ? "已过期" : (p.instock ? '现货 <b>' + qtyFmt(p.stock || 0) + " 箱</b>" : "暂时缺货")) +
+            (exp ? "已过期" : (p.instock ? '现货 <b>' + qtyFmt(p.stock || 0) + " 箱</b>" : (p.nostock ? "无货" : "可订购（问客服）"))) +
           "</span></p>" +
         "</div>" +
       "</article>"
@@ -218,7 +219,9 @@
     }
     var inStockCount = DATA.filter(function (p) { return p.instock && !isExpired(p); }).length;
     var expCount = DATA.filter(isExpired).length;
-    $("#result-count").textContent = "共 " + list.length + " 款 · 现货 " + inStockCount + " 款" + (expCount ? " · 已过期 " + expCount + " 款（排在最后）" : "") + " · 更新 " + TODAY + " · 价格/库存以客服确认为准";
+    var orderableCount = DATA.filter(function (p) { return !isExpired(p) && !p.instock && !p.nostock; }).length;
+    var noStockCount = DATA.filter(function (p) { return !isExpired(p) && !p.instock && p.nostock; }).length;
+    $("#result-count").textContent = "共 " + list.length + " 款 · 现货 " + inStockCount + " 款 · 可订购 " + orderableCount + " 款 · 无货 " + noStockCount + " 款" + (expCount ? " · 已过期 " + expCount + " 款（排在最后）" : "") + " · 更新 " + TODAY + " · 价格/库存以客服确认为准";
     var more = $("#more");
     more.parentNode.classList.toggle("hide", list.length <= state.limit);
     grid.querySelectorAll(".card").forEach(function (el) {
@@ -251,13 +254,13 @@
     var pl = document.getElementById("m-perlb"); if (pl) pl.textContent = p.per_lb != null ? money(p.per_lb) + " / 磅" : "—";
     var wl = document.getElementById("m-weight"); if (wl) wl.textContent = p.net_lb != null ? qtyFmt(p.net_lb) + " 磅 (" + qtyFmt(p.net_kg) + " kg)" : "—";
     $("#m-exp").textContent = p.exp + (isExpired(p) ? "（已过期）" : "");
-    $("#m-qty").textContent = isExpired(p) ? "已过期" : (p.instock ? ("现货 " + qtyFmt(p.stock || 0) + " 箱") : "暂时缺货");
+    $("#m-qty").textContent = isExpired(p) ? "已过期" : (p.instock ? ("现货 " + qtyFmt(p.stock || 0) + " 箱") : (p.nostock ? "无货" : "可订购（问客服）"));
     $("#m-code").textContent = p.code;
     $("#m-hint").textContent = "";
     var addBtn = $("#m-add");
     if (addBtn) {
       if (p.instock && !isExpired(p)) { addBtn.disabled = false; addBtn.textContent = "加入购物车（1 " + unitLabel(p) + "）"; }
-      else { addBtn.disabled = true; addBtn.textContent = isExpired(p) ? "已过期" : "暂时缺货"; }
+      else { addBtn.disabled = true; addBtn.textContent = isExpired(p) ? "已过期" : (p.nostock ? "无货" : "可订购 · 问客服"); }
     }
     var modal = $("#modal");
     modal.hidden = false;
