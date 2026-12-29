@@ -13,7 +13,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"508零食仓","url":"https://hitman703.github.io/508-snack/","description":"洛杉矶华人大牌临期零食整箱批发（康师傅、三养、娃哈哈、家乐、旺旺等），$20/箱起。","areaServed":{"@type":"City","name":"Los Angeles"},"priceRange":"$10-$20 per box"}
 </script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="topbar">
@@ -65,6 +65,7 @@
             <option value="单件最低">每件最低</option>
             <option value="库存最多">库存最多</option>
           </select>
+          <label class="ck"><input type="checkbox" id="only-stock"> 只看有货</label>
         </div>
       </div>
       <div class="chips" id="cat-chips"></div>
@@ -78,7 +79,7 @@
     <div class="wrap">
       <h2>怎么买</h2>
       <ol class="steps">
-        <li><span class="n">1</span><div><h3>挑货</h3><p>看清单挑整箱，点「询价」复制商品信息发客服微信，或直接报商品编号。</p></div></li>
+        <li><span class="n">1</span><div><h3>挑货</h3><p>看清单挑整箱，点「加入购物车」选好数量，在购物车里「提交订单」复制订单发客服微信；也可以直接报商品编号。</p></div></li>
         <li><span class="n">2</span><div><h3>确认</h3><p>客服确认库存、效期和取货方式。库存随时在变，以客服确认为准。</p></div></li>
         <li><span class="n">3</span><div><h3>提货 / 收货</h3><p>洛杉矶东区自提；附近可送；稍远可寄快递，运费客户承担（参考：15 磅约 $12）。</p></div></li>
         <li><span class="n">4</span><div><h3>付款</h3><p>现金，或线上支付（Zelle / Venmo 等）。</p></div></li>
@@ -143,14 +144,37 @@
         <div><span>编号</span><b id="m-code"></b></div>
       </div>
       <p class="m-note">效期和库存随时变动，下单前请找客服确认。</p>
-      <button class="btn btn-primary wide" id="m-copy" type="button">复制询价文案</button>
+      <button class="btn btn-primary wide" id="m-add" type="button">加入购物车</button>
+      <button class="btn btn-ghost wide" id="m-copy" type="button">复制询价文案</button>
       <p class="m-hint" id="m-hint"></p>
     </div>
   </div>
 </div>
 
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<button class="cart-fab" id="cart-fab" type="button" aria-label="购物车">
+  <span class="cart-fab-ico">🛒</span><span>购物车</span><span class="cart-count" id="cart-count">0</span>
+</button>
+
+<div class="cart-drawer" id="cart-drawer" hidden>
+  <div class="cart-back" data-cart-close></div>
+  <aside class="cart-panel" role="dialog" aria-modal="true" aria-label="购物车">
+    <div class="cart-head">
+      <h3>购物车</h3>
+      <button class="cart-x" data-cart-close type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="cart-body" id="cart-items"></div>
+    <div class="cart-foot">
+      <div class="cart-sum">共 <b id="cart-num">0</b> 箱 · 合计 <b id="cart-total">$0</b></div>
+      <p class="cart-note">整箱价。提交后把订单文字发给客服微信，确认后再付款。</p>
+      <button class="btn btn-primary wide" id="cart-submit" type="button">提交订单</button>
+      <button class="btn btn-ghost wide" id="cart-clear" type="button">清空购物车</button>
+      <p class="m-hint" id="cart-hint"></p>
+    </div>
+  </aside>
+</div>
+
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
 
