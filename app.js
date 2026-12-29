@@ -1,15 +1,12 @@
 (function () {
   var DATA = window.__PRODUCTS__ || [];
   var $ = function (s) { return document.querySelector(s); };
-  var state = { q: "", cat: "全部", tier: "全部", sort: "推荐", limit: 24 };
+  var state = { q: "", cat: "全部", tier: "全部", sort: "推荐", limit: 24, stockOnly: false };
 
-  var CATS = (function () {
-    var m = {};
-    DATA.forEach(function (p) { m[p.cat] = (m[p.cat] || 0) + 1; });
-    return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).map(function (c) { return { name: c, count: m[c] }; });
-  })();
-  var TIERS = ["优选", "标准", "特价", "清仓"];
-
+  function byCode(code) {
+    for (var i = 0; i < DATA.length; i++) if (DATA[i].code === code) return DATA[i];
+    return null;
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -21,6 +18,76 @@
     return (Math.abs(n - Math.round(n)) < 0.05 ? Math.round(n) : n.toFixed(1)).toLocaleString("en-US");
   }
 
+  var CATS = (function () {
+    var m = {};
+    DATA.forEach(function (p) { m[p.cat] = (m[p.cat] || 0) + 1; });
+    return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).map(function (c) { return { name: c, count: m[c] }; });
+  })();
+  var TIERS = ["优选", "标准", "特价", "清仓"];
+
+  // ------------------ cart ------------------
+  var CART_KEY = "snack508_cart_v1";
+  var cart = {};
+  try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "{}") || {}; } catch (e) { cart = {}; }
+  function saveCart() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+    updateCartBadge();
+    if (!$("#cart-drawer").hidden) renderCart();
+  }
+  function cartCount() { var n = 0; Object.keys(cart).forEach(function (k) { n += cart[k]; }); return n; }
+  function cartTotal() { var t = 0; Object.keys(cart).forEach(function (k) { var p = byCode(k); if (p) t += p.price * cart[k]; }); return t; }
+  function addToCart(code) {
+    var p = byCode(code);
+    if (!p || !p.instock) return false;
+    var max = Math.round(p.stock || 0);
+    var cur = cart[code] || 0;
+    if (max && cur >= max) return false;
+    cart[code] = cur + 1;
+    saveCart();
+    return true;
+  }
+  function updateCartBadge() {
+    var el = $("#cart-count");
+    if (el) el.textContent = cartCount();
+    var fab = $("#cart-fab");
+    if (fab) fab.classList.toggle("has", cartCount() > 0);
+  }
+  function cartText() {
+    var lines = ["508零食仓 订单"];
+    Object.keys(cart).forEach(function (code) {
+      var p = byCode(code); if (!p) return;
+      lines.push(p.code + " " + p.name + " ×" + cart[code] + " = " + money(p.price * cart[code]));
+    });
+    lines.push("共 " + cartCount() + " 箱，合计 " + money(cartTotal()));
+    return lines.join("\n");
+  }
+  function renderCart() {
+    var box = $("#cart-items");
+    if (!box) return;
+    var keys = Object.keys(cart).filter(function (c) { return byCode(c); });
+    if (!keys.length) {
+      box.innerHTML = '<p class="cart-empty">购物车还是空的，去挑几箱吧～</p>';
+    } else {
+      box.innerHTML = keys.map(function (code) {
+        var p = byCode(code);
+        return '<div class="cart-row" data-code="' + esc(code) + '">' +
+          '<div class="cart-row-info"><p class="cart-row-name">' + esc(p.name) + '</p>' +
+            '<p class="cart-row-meta">' + esc(p.code) + ' · ' + money(p.price) + '/箱' + (p.stock ? ' · 现货 ' + qtyFmt(p.stock) + ' 箱' : '') + '</p></div>' +
+          '<div class="cart-qty"><button type="button" data-dec aria-label="减少">−</button>' +
+            '<span>' + cart[code] + '</span>' +
+            '<button type="button" data-inc aria-label="增加">+</button></div>' +
+          '<div class="cart-row-sum">' + money(p.price * cart[code]) + '</div>' +
+          '</div>';
+      }).join("");
+    }
+    $("#cart-num").textContent = cartCount();
+    $("#cart-total").textContent = money(cartTotal());
+    $("#cart-hint").textContent = "";
+  }
+  function openCart() { $("#cart-drawer").hidden = false; renderCart(); }
+  function closeCart() { $("#cart-drawer").hidden = true; }
+
+  // ------------------ list ------------------
   function renderCatChips() {
     var box = $("#cat-chips");
     var html = "";
@@ -52,6 +119,7 @@
   function getList() {
     var q = state.q.toLowerCase();
     var list = DATA.filter(function (p) {
+      if (state.stockOnly && !p.instock) return false;
       if (state.cat === "精选" && !p.featured) return false;
       if (state.cat !== "全部" && state.cat !== "精选" && p.cat !== state.cat) return false;
       if (state.tier !== "全部" && p.tier !== state.tier) return false;
@@ -62,10 +130,15 @@
       return true;
     });
     var s = state.sort;
-    if (s === "效期最近") list.sort(function (a, b) { return a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : b.qty - a.qty; });
-    else if (s === "效期最晚") list.sort(function (a, b) { return a.exp > b.exp ? -1 : a.exp < b.exp ? 1 : b.qty - a.qty; });
-    else if (s === "单件最低") list.sort(function (a, b) { return (a.unit_price || 99) - (b.unit_price || 99) || b.qty - a.qty; });
-    else if (s === "库存最多") list.sort(function (a, b) { return b.qty - a.qty; });
+    list.sort(function (a, b) {
+      var ai = a.instock ? 0 : 1, bi = b.instock ? 0 : 1;
+      if (ai !== bi) return ai - bi;
+      if (s === "效期最近") return a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : b.qty - a.qty;
+      if (s === "效期最晚") return a.exp > b.exp ? -1 : a.exp < b.exp ? 1 : b.qty - a.qty;
+      if (s === "单件最低") return (a.unit_price || 99) - (b.unit_price || 99) || b.qty - a.qty;
+      if (s === "库存最多") return b.qty - a.qty;
+      return 0;
+    });
     return list;
   }
 
@@ -73,10 +146,16 @@
     var img = p.image
       ? '<img loading="lazy" src="img/' + esc(p.image) + '" alt="' + esc(p.name) + '">'
       : '<span>暂无图片</span>';
+    var stockBadge = p.instock
+      ? '<span class="stock-badge in">有货</span>'
+      : '<span class="stock-badge out">没货</span>';
+    var action = p.instock
+      ? '<button type="button" class="add" data-add>加入购物车</button>'
+      : '<button type="button" class="ask" data-ask>询价</button>';
     return (
-      '<article class="card" data-code="' + esc(p.code) + '">' +
+      '<article class="card' + (p.instock ? "" : " oos") + '" data-code="' + esc(p.code) + '">' +
         '<div class="card-img' + (p.image ? "" : " noimg") + '">' + img +
-          '<span class="badge t-' + esc(p.tier) + '">' + esc(p.tier) + "</span></div>" +
+          '<span class="badge t-' + esc(p.tier) + '">' + esc(p.tier) + "</span>" + stockBadge + "</div>" +
         '<div class="card-body">' +
           '<p class="card-brand">' + esc(p.brand) + " · " + esc(p.cat) + "</p>" +
           '<h3 class="card-title">' + esc(p.name) + "</h3>" +
@@ -84,9 +163,11 @@
           '<div class="card-foot">' +
             '<div class="price"><span class="cur">$</span><span class="num">' + p.price + '</span><span class="per">/箱</span>' +
               '<span class="unitp">每' + esc(p.unit_label || "件") + ' ' + (p.unit_price != null ? money(p.unit_price) : "—") + ' · 每磅 ' + (p.per_lb != null ? money(p.per_lb) : "—") + "</span></div>" +
-            '<button type="button" class="ask" data-ask>询价</button>' +
+            action +
           "</div>" +
-          '<p class="card-meta"><span>效期 <b>' + esc(p.exp) + '</b></span><span>库存 <b>' + qtyFmt(p.qty) + " 箱</b></span></p>" +
+          '<p class="card-meta"><span>效期 <b>' + esc(p.exp) + '</b></span><span>' +
+            (p.instock ? '现货 <b>' + qtyFmt(p.stock || 0) + " 箱</b>" : "暂时缺货") +
+          "</span></p>" +
         "</div>" +
       "</article>"
     );
@@ -100,14 +181,16 @@
     } else {
       grid.innerHTML = list.slice(0, state.limit).map(cardHTML).join("");
     }
-    $("#result-count").textContent = "共 " + list.length + " 款 · 整箱批发 · 更新 2026-12-18 · 价格/库存以客服确认为准";
+    var inStockCount = DATA.filter(function (p) { return p.instock; }).length;
+    $("#result-count").textContent = "共 " + list.length + " 款 · 现货 " + inStockCount + " 款 · 整箱批发 · 更新 2026-12-29 · 价格/库存以客服确认为准";
     var more = $("#more");
     more.parentNode.classList.toggle("hide", list.length <= state.limit);
     grid.querySelectorAll(".card").forEach(function (el) {
       el.addEventListener("click", function (ev) {
         var code = el.getAttribute("data-code");
-        var p = DATA.filter(function (x) { return x.code === code; })[0];
+        var p = byCode(code);
         if (!p) return;
+        if (ev.target.closest("[data-add]")) { ev.stopPropagation(); addToCart(code); return; }
         if (ev.target.closest(".ask")) { ev.stopPropagation(); openModal(p); return; }
         openModal(p);
       });
@@ -130,9 +213,14 @@
     var pl = document.getElementById("m-perlb"); if (pl) pl.textContent = p.per_lb != null ? money(p.per_lb) + " / 磅" : "—";
     var wl = document.getElementById("m-weight"); if (wl) wl.textContent = p.net_lb != null ? qtyFmt(p.net_lb) + " 磅 (" + qtyFmt(p.net_kg) + " kg)" : "—";
     $("#m-exp").textContent = p.exp;
-    $("#m-qty").textContent = qtyFmt(p.qty) + " 箱";
+    $("#m-qty").textContent = p.instock ? ("现货 " + qtyFmt(p.stock || 0) + " 箱") : "暂时缺货";
     $("#m-code").textContent = p.code;
     $("#m-hint").textContent = "";
+    var addBtn = $("#m-add");
+    if (addBtn) {
+      if (p.instock) { addBtn.disabled = false; addBtn.textContent = "加入购物车"; }
+      else { addBtn.disabled = true; addBtn.textContent = "暂时缺货"; }
+    }
     var modal = $("#modal");
     modal.hidden = false;
     document.body.classList.add("lock");
@@ -158,17 +246,59 @@
     var text = "【询价】" + current.name + "（" + current.code + "）\n规格：" + (current.spec || "") + "（" + qtyFmt(current.units) + "件/箱）\n整箱价：$" + current.price + "/箱\n效期至：" + current.exp + "\n想了解库存和取货方式，谢谢";
     copyText(text).then(function () { $("#m-hint").textContent = "已复制，发给客服微信即可"; });
   });
+  var mAdd = document.getElementById("m-add");
+  if (mAdd) mAdd.addEventListener("click", function () {
+    if (!current || !current.instock) return;
+    var ok = addToCart(current.code);
+    $("#m-hint").textContent = ok ? "已加入购物车" : "已达到现货数量上限";
+  });
   $("#modal").addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closeModal(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#modal").hidden) closeModal(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (!$("#modal").hidden) closeModal();
+      if (!$("#cart-drawer").hidden) closeCart();
+    }
+  });
+
+  // cart events
+  var cartFab = document.getElementById("cart-fab");
+  if (cartFab) cartFab.addEventListener("click", openCart);
+  var cartDrawer = document.getElementById("cart-drawer");
+  if (cartDrawer) {
+    cartDrawer.addEventListener("click", function (e) {
+      if (e.target.closest("[data-cart-close]")) { closeCart(); return; }
+      var row = e.target.closest(".cart-row");
+      if (!row) return;
+      var code = row.getAttribute("data-code");
+      var p = byCode(code); if (!p) return;
+      if (e.target.closest("[data-inc]")) {
+        var max = Math.round(p.stock || 0);
+        if (!max || (cart[code] || 0) < max) { cart[code] = (cart[code] || 0) + 1; saveCart(); }
+      } else if (e.target.closest("[data-dec]")) {
+        cart[code] = (cart[code] || 0) - 1;
+        if (cart[code] <= 0) delete cart[code];
+        saveCart();
+      }
+    });
+  }
+  var cartSubmit = document.getElementById("cart-submit");
+  if (cartSubmit) cartSubmit.addEventListener("click", function () {
+    if (!cartCount()) { $("#cart-hint").textContent = "购物车是空的"; return; }
+    copyText(cartText()).then(function () { $("#cart-hint").textContent = "已复制订单，发给客服微信确认即可"; });
+  });
+  var cartClear = document.getElementById("cart-clear");
+  if (cartClear) cartClear.addEventListener("click", function () { cart = {}; saveCart(); renderCart(); });
 
   $("#search").addEventListener("input", function (e) { state.q = e.target.value.trim(); state.limit = 24; render(); });
   $("#sort").addEventListener("change", function (e) { state.sort = e.target.value; state.limit = 24; render(); });
+  var onlyStock = document.getElementById("only-stock");
+  if (onlyStock) onlyStock.addEventListener("change", function (e) { state.stockOnly = e.target.checked; state.limit = 24; render(); });
   $("#more").addEventListener("click", function () { state.limit += 24; render(); });
 
   var heroCount = document.querySelector('.t4 .t-k');
   if (heroCount) heroCount.textContent = DATA.length;
+  updateCartBadge();
   renderCatChips();
   renderTierChips();
   render();
 })();
-
