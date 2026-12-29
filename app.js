@@ -52,10 +52,12 @@
   function cartTotal() { var t = 0; Object.keys(cart).forEach(function (k) { var p = byCode(k); if (p) t += lineTotal(p, cart[k]); }); return t; }
   function addToCart(code, n) {
     var p = byCode(code);
-    if (!p || !p.instock || isExpired(p)) return false;
+    if (!p || isExpired(p)) return false;
+    if (!p.instock && p.nostock) return false;
     n = n || 1;
     var cur = cart[code] || 0;
-    if (cur + n > maxUnits(p)) return false;
+    if (p.instock) { if (cur + n > maxUnits(p)) return false; }
+    else if (cur + n > 99) return false;
     cart[code] = cur + n;
     saveCart();
     return true;
@@ -76,6 +78,7 @@
     Object.keys(cart).forEach(function (code) {
       var p = byCode(code); if (!p) return;
       var n = cart[code], per = perBoxCount(p);
+      if (!p.instock) { lines.push("【预定】" + p.name + " 箱×" + n + " = " + money(p.price * n)); return; }
       var boxes = (p.retail && p.retail_count) ? Math.floor(n / per) : 0;
       var rem = (p.retail && p.retail_count) ? n % per : 0;
       var desc;
@@ -96,6 +99,17 @@
     } else {
       box.innerHTML = keys.map(function (code) {
         var p = byCode(code);
+        if (!p.instock) {
+          return '<div class="cart-row" data-code="' + esc(code) + '">' +
+            '<div class="cart-row-info"><p class="cart-row-name">' + esc(p.name) + '</p>' +
+              '<p class="cart-row-meta">预定 · ' + money(p.price) + '/箱 · 可订购（到货后通知）</p>' +
+              '<p class="cart-row-meta cart-row-brk">箱 ×' + cart[code] + '（预定）</p></div>' +
+            '<div class="cart-qty"><button type="button" data-dec aria-label="减少">−</button>' +
+              '<span>' + cart[code] + '</span>' +
+              '<button type="button" data-inc aria-label="增加">+</button></div>' +
+            '<div class="cart-row-sum">' + money(p.price * cart[code]) + '</div>' +
+            '</div>';
+        }
         var n = cart[code], per = perBoxCount(p);
         var atBox = p.retail_count && n >= p.retail_count && n % p.retail_count === 0;
         var brk, boxesN = 0, remN = 0;
@@ -195,7 +209,8 @@
             '<button type="button" class="add" data-add>+1 ' + esc(unitLabel(p)) + '</button>' +
             ((p.retail && p.retail_count) ? '<button type="button" class="add add-box" data-addbox>+1 箱</button>' : '') +
             '</span>'
-                   : '<button type="button" class="ask" data-ask>询价</button>');
+                   : (p.nostock ? '<button type="button" class="ask" data-ask>询价</button>'
+                                : '<button type="button" class="add add-pre" data-add>预定 1 箱</button>'));
     var priceHTML;
     var specHTML;
     var boxSpecHTML;
@@ -284,7 +299,8 @@
     var addBtn = $("#m-add");
     if (addBtn) {
       if (p.instock && !isExpired(p)) { addBtn.disabled = false; addBtn.textContent = "加入购物车（1 " + unitLabel(p) + "）"; }
-      else { addBtn.disabled = true; addBtn.textContent = isExpired(p) ? "已过期" : (p.nostock ? "无货" : "可订购 · 问客服"); }
+      else if (!p.nostock && !isExpired(p)) { addBtn.disabled = false; addBtn.textContent = "预定 1 箱（$" + p.price + "）"; }
+      else { addBtn.disabled = true; addBtn.textContent = isExpired(p) ? "已过期" : "无货"; }
     }
     var addBoxBtn = document.getElementById("m-addbox");
     if (addBoxBtn) {
@@ -324,9 +340,10 @@
   });
   var mAdd = document.getElementById("m-add");
   if (mAdd) mAdd.addEventListener("click", function () {
-    if (!current || !current.instock || isExpired(current)) return;
+    if (!current || isExpired(current)) return;
+    if (!current.instock && current.nostock) return;
     var ok = addToCart(current.code);
-    $("#m-hint").textContent = ok ? "已加入购物车" : "已达到现货数量上限";
+    $("#m-hint").textContent = ok ? (current.instock ? "已加入购物车" : "已加入购物车（预定）") : "已达到数量上限";
   });
   var mAddBox = document.getElementById("m-addbox");
   if (mAddBox) mAddBox.addEventListener("click", function () {
