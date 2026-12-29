@@ -222,3 +222,8 @@ button{font-family:inherit}
 .rspec{color:var(--muted);font-weight:600}
 
 .stock-badge.ord{background:#3d6fb4;color:#fff}
+
+.add-wrap{display:flex;flex-direction:column;gap:4px}
+.add-box{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.add-box:hover{background:#fff5f2}
+.cart-row-brk{color:var(--brand-dark)!important;font-weight:700}
