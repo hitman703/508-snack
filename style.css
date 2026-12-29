@@ -212,3 +212,11 @@ button{font-family:inherit}
 .price .boxp{font-size:12.5px;color:#5a4c3f;margin-top:2px}
 .price .boxp b{font-size:16px;color:var(--brand);font-weight:900}
 .price .boxp s{color:#a3937f;font-size:11px;margin-left:2px}
+
+/* expired */
+.stock-badge.exp{background:#555;color:#fff}
+.card.expired .card-img img{filter:grayscale(1);opacity:.45}
+.card.expired .card-body{opacity:.68}
+.card.expired .price .num{color:#8f8375}
+.gone{font-size:12.5px;font-weight:700;color:#8a7a68;white-space:nowrap}
+.rspec{color:var(--muted);font-weight:600}
