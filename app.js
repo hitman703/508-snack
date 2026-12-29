@@ -154,10 +154,11 @@
       : '<button type="button" class="ask" data-ask>询价</button>';
     var priceHTML;
     if (p.instock && p.retail) {
+      var hasDeal = p.retail_box && p.retail_box > p.price;
       priceHTML = '<div class="price">' +
-        '<div class="retail"><span class="rlab">零售价</span><span class="cur">$</span><span class="num">' + p.retail + '</span><span class="per">/' + esc(p.unit_label || "件") + '</span></div>' +
-        '<div class="boxp">整箱优惠 <b>$' + p.price + '</b>/箱' + (p.retail_box && p.retail_box > p.price ? ' <s>$' + p.retail_box + '</s>' : '') + '</div>' +
-        '<span class="unitp">每' + esc(p.unit_label || "件") + ' ' + (p.unit_price != null ? money(p.unit_price) : "—") + ' · 每磅 ' + (p.per_lb != null ? money(p.per_lb) : "—") + '</span>' +
+        '<div class="retail"><span class="rlab">零售价</span><span class="cur">$</span><span class="num">' + p.retail + '</span><span class="per">/' + esc(p.retail_unit || p.unit_label || "件") + '</span></div>' +
+        '<div class="boxp">' + (hasDeal ? '整箱优惠' : '整箱价') + ' <b>$' + p.price + '</b>/箱' + (hasDeal ? ' <s>$' + p.retail_box + '</s>' : '') + '</div>' +
+        '<span class="unitp">每箱 ' + (p.retail_count || p.units) + ' ' + esc(p.retail_unit || p.unit_label || "件") + ' · 每' + esc(p.unit_label || "件") + ' ' + (p.unit_price != null ? money(p.unit_price) : "—") + ' · 每磅 ' + (p.per_lb != null ? money(p.per_lb) : "—") + '</span>' +
         '</div>';
     } else {
       priceHTML = '<div class="price"><span class="cur">$</span><span class="num">' + p.price + '</span><span class="per">/箱</span>' +
@@ -218,7 +219,7 @@
     $("#m-sub").textContent = (p.name_en && p.name_en !== p.name ? p.name_en + " · " : "") + (p.spec || "");
     $("#m-price").textContent = "$" + p.price + " / 箱";
     var mr = document.getElementById("m-retail");
-    if (mr) mr.textContent = (p.instock && p.retail) ? money(p.retail) + " / " + (p.unit_label || "件") + "（整箱 " + money(p.retail_box) + "）" : "—";
+    if (mr) mr.textContent = (p.instock && p.retail) ? money(p.retail) + " / " + (p.retail_unit || p.unit_label || "件") + " × " + p.retail_count + " = " + money(p.retail_box) : "—";
     $("#m-units").textContent = qtyFmt(p.units) + " " + (p.unit_label || "件");
     var ul = document.getElementById("m-unit-label"); if (ul) ul.textContent = "折合每" + (p.unit_label || "件");
     $("#m-unit").textContent = p.unit_price != null ? "约 " + money(p.unit_price) + " / " + (p.unit_label || "件") : "—";
