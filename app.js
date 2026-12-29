@@ -1,7 +1,7 @@
 (function () {
-  var DATA = window.__PRODUCTS__ || [];
+  var DATA = (window.__PRODUCTS__ || []).filter(function (p) { return !p.delisted; });
   var $ = function (s) { return document.querySelector(s); };
-  var state = { q: "", cat: "全部", tier: "全部", sort: "推荐", limit: 24, stockOnly: false };
+  var state = { q: "", cat: "全部", tier: "全部", sort: "推荐", limit: 9999, stockOnly: false };
 
   var _d = new Date();
   var TODAY = _d.getFullYear() + "-" + ("0" + (_d.getMonth() + 1)).slice(-2) + "-" + ("0" + _d.getDate()).slice(-2);
@@ -115,7 +115,7 @@
     });
     box.innerHTML = html;
     box.querySelectorAll(".chip").forEach(function (b) {
-      b.addEventListener("click", function () { state.cat = b.getAttribute("data-cat"); state.limit = 24; renderCatChips(); render(); });
+      b.addEventListener("click", function () { state.cat = b.getAttribute("data-cat"); state.limit = 9999; renderCatChips(); render(); });
     });
   }
 
@@ -129,7 +129,7 @@
     });
     box.innerHTML = html;
     box.querySelectorAll(".chip").forEach(function (b) {
-      b.addEventListener("click", function () { state.tier = b.getAttribute("data-tier"); state.limit = 24; renderTierChips(); render(); });
+      b.addEventListener("click", function () { state.tier = b.getAttribute("data-tier"); state.limit = 9999; renderTierChips(); render(); });
     });
   }
 
@@ -329,10 +329,10 @@
   var cartClear = document.getElementById("cart-clear");
   if (cartClear) cartClear.addEventListener("click", function () { cart = {}; saveCart(); renderCart(); });
 
-  $("#search").addEventListener("input", function (e) { state.q = e.target.value.trim(); state.limit = 24; render(); });
-  $("#sort").addEventListener("change", function (e) { state.sort = e.target.value; state.limit = 24; render(); });
+  $("#search").addEventListener("input", function (e) { state.q = e.target.value.trim(); state.limit = 9999; render(); });
+  $("#sort").addEventListener("change", function (e) { state.sort = e.target.value; state.limit = 9999; render(); });
   var onlyStock = document.getElementById("only-stock");
-  if (onlyStock) onlyStock.addEventListener("change", function (e) { state.stockOnly = e.target.checked; state.limit = 24; render(); });
+  if (onlyStock) onlyStock.addEventListener("change", function (e) { state.stockOnly = e.target.checked; state.limit = 9999; render(); });
   $("#more").addEventListener("click", function () { state.limit += 24; render(); });
 
   var heroCount = document.querySelector('.t4 .t-k');
