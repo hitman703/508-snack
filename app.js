@@ -55,7 +55,7 @@
     if (!$("#cart-drawer").hidden) renderCart();
   }
   function cartCount() { var n = 0; Object.keys(cart).forEach(function (k) { n += cart[k]; }); return n; }
-  function cartTotal() { var t = 0; Object.keys(cart).forEach(function (k) { var p = byCode(k); if (p) t += lineTotal(p, cart[k]); }); return t; }
+  function cartTotal() { var t = 0; Object.keys(cart).forEach(function (k) { var p = byCode(k); if (!p) return; t += p.instock ? lineTotal(p, cart[k]) : p.price * cart[k]; }); return t; }
   function addToCart(code, n) {
     var p = byCode(code);
     if (!p || isExpired(p)) return false;
