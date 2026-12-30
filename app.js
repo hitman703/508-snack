@@ -234,12 +234,13 @@
       specHTML = '<p class="card-spec">' + esc(p.spec || "") + " · " + qtyFmt(p.units) + " " + esc(p.unit_label || "件") + "/箱</p>";
     }
     if (quoteOnly(p)) {
-      priceHTML = '<div class="price"><span class="unitp">效期 60 天以上 · 价格请咨询客服</span></div>';
+      priceHTML = '<div class="price"><span class="unitp">非临期清仓 · 价格请咨询客服</span></div>';
     }
     return (
       '<article class="card' + (p.instock ? "" : " oos") + (exp ? " expired" : "") + '" data-code="' + esc(p.code) + '">' +
         '<div class="card-img' + (p.image ? "" : " noimg") + '">' + img +
-          '<span class="badge t-' + esc(p.tier) + '">' + esc(p.tier) + "</span>" + stockBadge + "</div>" +
+          '<span class="badge t-' + esc(p.tier) + '">' + esc(p.tier) + "</span>" + stockBadge +
+          (quoteOnly(p) ? '<span class="stock-badge nc">非临期清仓</span>' : "") + "</div>" +
         '<div class="card-body">' +
           '<p class="card-brand">' + esc(p.brand) + " · " + esc(p.cat) + "</p>" +
           '<h3 class="card-title">' + esc(p.name) + "</h3>" +
@@ -292,8 +293,8 @@
     else { img.removeAttribute("src"); img.style.display = "none"; $("#m-noimg").style.display = "block"; }
     $("#m-brand").textContent = p.brand + " · " + p.cat + (p.barcode ? " · " + p.barcode : "");
     $("#m-title").textContent = p.name;
-    $("#m-sub").textContent = (p.name_en && p.name_en !== p.name ? p.name_en + " · " : "") + (p.spec || "");
-    $("#m-price").textContent = quoteOnly(p) ? "价格请咨询客服" : ("$" + p.price + " / 箱");
+    $("#m-sub").textContent = (p.name_en && p.name_en !== p.name ? p.name_en + " · " : "") + (p.spec || "") + (quoteOnly(p) ? " · 非临期清仓" : "");
+    $("#m-price").textContent = quoteOnly(p) ? "非临期清仓 · 价格请咨询客服" : ("$" + p.price + " / 箱");
     var mr = document.getElementById("m-retail");
     if (mr) mr.textContent = (p.retail && p.retail_count) ? money(p.retail) + " / " + unitLabel(p) + "（" + (p.retail_spec || p.spec || "") + "）× " + p.retail_count + " = " + money(p.retail_box) : "—";
     $("#m-units").textContent = qtyFmt(p.units) + " " + (p.unit_label || "件");
