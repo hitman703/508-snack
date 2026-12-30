@@ -5,6 +5,7 @@
 
   var _d = new Date();
   var TODAY = _d.getFullYear() + "-" + ("0" + (_d.getMonth() + 1)).slice(-2) + "-" + ("0" + _d.getDate()).slice(-2);
+  DATA = DATA.filter(function (p) { return p.exp >= TODAY; });
 
   function byCode(code) {
     for (var i = 0; i < DATA.length; i++) if (DATA[i].code === code) return DATA[i];
