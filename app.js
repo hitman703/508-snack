@@ -1,7 +1,7 @@
 (function () {
   var DATA = (window.__PRODUCTS__ || []).filter(function (p) { return !p.delisted; });
   var $ = function (s) { return document.querySelector(s); };
-  var state = { q: "", cat: "全部", tier: "全部", sort: "推荐", limit: 9999, stockOnly: false };
+  var state = { q: "", cat: "全部", tier: "全部", sort: "效期最近", limit: 9999, stockOnly: false };
 
   var _d = new Date();
   var TODAY = _d.getFullYear() + "-" + ("0" + (_d.getMonth() + 1)).slice(-2) + "-" + ("0" + _d.getDate()).slice(-2);
@@ -399,6 +399,7 @@
   if (cartClear) cartClear.addEventListener("click", function () { cart = {}; saveCart(); renderCart(); });
 
   $("#search").addEventListener("input", function (e) { state.q = e.target.value.trim(); state.limit = 9999; render(); });
+  try { var sel0 = $("#sort"); if (sel0) sel0.value = state.sort; } catch (e) {}
   $("#sort").addEventListener("change", function (e) { state.sort = e.target.value; state.limit = 9999; render(); });
   var onlyStock = document.getElementById("only-stock");
   if (onlyStock) onlyStock.addEventListener("change", function (e) { state.stockOnly = e.target.checked; state.limit = 9999; render(); });
