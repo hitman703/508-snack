@@ -176,6 +176,7 @@
   function getList() {
     var q = state.q.toLowerCase();
     var list = DATA.filter(function (p) {
+      if (p.hidden) return false;
       if (state.stockOnly && (!p.instock || isExpired(p))) return false;
       if (state.cat === "精选" && !p.featured) return false;
       if (state.cat !== "全部" && state.cat !== "精选" && p.cat !== state.cat) return false;
